@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CAIRA – Robot Dashboard</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Sans:wght@400;500&display=swap">
+<style>
+:root{--bg:#eef3f4;--panel:#fff;--ink:#12262b;--mute:#5b7077;--line:#d3dee1;--accent:#0a8f8f;--accent2:#e8a317;--ok:#1f9d55;--bad:#d64545;--face:#0d1f24;--faceink:#6ff2e4;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1619;--panel:#122328;--ink:#e3f0f1;--mute:#8aa5ab;--line:#22393f;--accent:#34d3c6;--accent2:#f2b84b;--face:#050d0f;--faceink:#6ff2e4}}
+:root[data-theme="dark"]{--bg:#0b1619;--panel:#122328;--ink:#e3f0f1;--mute:#8aa5ab;--line:#22393f;--accent:#34d3c6;--accent2:#f2b84b;--face:#050d0f;--faceink:#6ff2e4}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "IBM Plex Sans",system-ui,sans-serif}
+h1,h2,h3{font-family:"Space Grotesk",system-ui,sans-serif;margin:0;letter-spacing:-.01em}
+header{display:flex;align-items:center;gap:14px;padding:14px 20px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap;position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--panel);z-index:10}
+.logo{font:700 22px "Space Grotesk",sans-serif;color:var(--accent)}
+.sub{color:var(--mute);font-size:13px}
+nav{display:flex;gap:4px;margin-left:auto}
+nav button,.btn{font:500 14px "IBM Plex Sans",sans-serif;border:1px solid var(--line);background:transparent;color:var(--ink);padding:7px 14px;border-radius:8px;cursor:pointer}
+nav button.on,.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn:hover,nav button:hover{border-color:var(--accent)}
+button:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:3px 10px;border-radius:99px;border:1px solid var(--line)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok)}
+main{max-width:1200px;margin:0 auto;padding:20px}
+.view{display:none}.view.on{display:block}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(12,1fr)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0}
+.c4{grid-column:span 4}.c5{grid-column:span 5}.c6{grid-column:span 6}.c7{grid-column:span 7}.c8{grid-column:span 8}.c12{grid-column:span 12}
+@media(max-width:860px){.c4,.c5,.c6,.c7,.c8{grid-column:span 12}}
+.card h3{font-size:16px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+@media(max-width:700px){.stats{grid-template-columns:repeat(2,1fr)}}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.stat b{display:block;font:700 24px "Space Grotesk",sans-serif}
+.stat span{color:var(--mute);font-size:13px}
+.bar{height:6px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--accent);transition:width .6s}
+.face{background:var(--face);border-radius:12px;aspect-ratio:16/9;display:grid;place-items:center;position:relative;overflow:hidden}
+.face svg{width:80%;max-height:100%}
+.caption{position:absolute;bottom:10px;left:0;right:0;text-align:center;color:var(--faceink);font-size:14px;padding:0 12px}
+.moods{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.log{height:230px;overflow:auto;display:flex;flex-direction:column;gap:8px;padding-right:4px}
+.msg{padding:8px 12px;border-radius:10px;max-width:85%;font-size:14px}
+.msg.u{background:var(--bg);align-self:flex-end;border:1px solid var(--line)}
+.msg.r{background:color-mix(in srgb,var(--accent) 16%,transparent);align-self:flex-start}
+.msg small{display:block;color:var(--mute);font-size:11px}
+.row{display:flex;gap:8px;margin-top:10px}
+input,select{flex:1;font:inherit;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-width:0}
+.dpad{display:grid;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(3,64px);gap:8px;justify-content:center}
+.dpad button{border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:22px;cursor:pointer}
+.dpad button:hover{border-color:var(--accent)}
+.dpad .stop{background:var(--bad);color:#fff;border-color:var(--bad);font:700 13px "Space Grotesk",sans-serif}
+.cmds{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px;justify-content:center}
+.mapwrap{display:grid;place-items:center}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+th{color:var(--mute);font-weight:500}
+.mod{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.mod:last-child{border:0}
+.mod p{margin:0;color:var(--mute);font-size:13px}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0}
+.steps li{counter-increment:s;padding:6px 0 6px 34px;position:relative}
+.steps li::before{content:counter(s);position:absolute;left:0;top:6px;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;font-size:12px;display:grid;place-items:center}
+ul.plain{margin:0;padding-left:18px}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.note{color:var(--mute);font-size:12px;margin-top:10px}
+.scroll{overflow-x:auto}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div><div class="logo">CAIRA</div><div class="sub">AI-powered autonomous intelligent robot</div></div>
+  <span class="pill"><span class="dot" id="sdot"></span><span id="stext">Online · Idle</span></span>
+  <nav id="nav">
+    <button data-v="dash" class="on">Dashboard</button>
+    <button data-v="ctrl">Control</button>
+    <button data-v="proj">Project</button>
+  </nav>
+</header>
+
+<main>
+<!-- DASHBOARD -->
+<section class="view on" id="dash">
+  <div class="stats">
+    <div class="stat"><span>Battery</span><b id="bat">86%</b><div class="bar"><i id="batb" style="width:86%"></i></div></div>
+    <div class="stat"><span>Mode</span><b id="mode">Idle</b></div>
+    <div class="stat"><span>CPU temp (Pi 4)</span><b id="cpu">52°C</b></div>
+    <div class="stat"><span>Wi‑Fi / AI service</span><b id="net">Connected</b></div>
+  </div>
+  <div class="grid">
+    <div class="card c6">
+      <h3>Face display <span class="pill" id="moodlbl">Calm</span></h3>
+      <div class="face">
+        <svg viewBox="0 0 400 200" aria-label="CAIRA animated face">
+          <g id="eyes" fill="var(--faceink)">
+            <ellipse id="eL" cx="130" cy="85" rx="34" ry="40"/>
+            <ellipse id="eR" cx="270" cy="85" rx="34" ry="40"/>
+          </g>
+          <path id="mouth" d="M160 160 Q200 185 240 160" stroke="var(--faceink)" stroke-width="8" fill="none" stroke-linecap="round"/>
+        </svg>
+        <div class="caption" id="cap">Hello, I’m CAIRA. Say “Hey CAIRA” to wake me.</div>
+      </div>
+      <div class="moods" id="moods">
+        <button class="btn" data-m="calm">Calm</button>
+        <button class="btn" data-m="happy">Happy</button>
+        <button class="btn" data-m="thinking">Thinking</button>
+        <button class="btn" data-m="alert">Alert</button>
+        <button class="btn" data-m="sleep">Sleep</button>
+      </div>
+    </div>
+    <div class="card c6">
+      <h3>Voice conversation <span class="pill">🎤 <span id="lang">English</span></span></h3>
+      <div class="log" id="log"></div>
+      <div class="row">
+        <input id="q" placeholder="Type a question or command…" aria-label="Message CAIRA">
+        <button class="btn pri" id="send">Send</button>
+      </div>
+      <div class="row">
+        <select id="langsel" aria-label="Language">
+          <option>English</option><option>Tamil</option><option>Hindi</option><option>Arabic</option>
+        </select>
+        <button class="btn" id="wake">Simulate wake word</button>
+      </div>
+    </div>
+    <div class="card c5">
+      <h3>Obstacle radar <span class="sub">3 ultrasonic sensors</span></h3>
+      <div class="mapwrap">
+        <svg viewBox="0 0 300 190" width="100%" style="max-width:360px" aria-label="Ultrasonic sensor radar">
+          <g fill="none" stroke="var(--line)" stroke-width="1">
+            <path d="M30 170 A120 120 0 0 1 270 170"/><path d="M70 170 A80 80 0 0 1 230 170"/><path d="M110 170 A40 40 0 0 1 190 170"/>
+          </g>
+          <path id="sL" fill="var(--accent)" fill-opacity=".35"/>
+          <path id="sF" fill="var(--accent)" fill-opacity=".35"/>
+          <path id="sR" fill="var(--accent)" fill-opacity=".35"/>
+          <rect x="135" y="160" width="30" height="22" rx="5" fill="var(--ink)"/>
+        </svg>
+      </div>
+      <table><tr><th>Left</th><th>Front</th><th>Right</th></tr>
+      <tr><td id="dL">–</td><td id="dF">–</td><td id="dR">–</td></tr></table>
+      <div class="note">Simulated readings. Obstacle under 25 cm triggers stop.</div>
+    </div>
+    <div class="card c7">
+      <h3>Room inspection</h3>
+      <div class="row" style="margin:0 0 12px">
+        <button class="btn pri" id="insp">Start inspection</button>
+        <span class="pill" id="inspst">Not running</span>
+      </div>
+      <div class="bar" style="height:10px"><i id="inspb" style="width:0"></i></div>
+      <div class="scroll"><table style="margin-top:10px">
+        <tr><th>Checkpoint</th><th>Obstacles</th><th>Camera</th><th>Status</th></tr>
+        <tbody id="cps"></tbody>
+      </table></div>
+    </div>
+    <div class="card c12">
+      <h3>Module health</h3>
+      <div class="grid" style="gap:0 24px" id="mods"></div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTROL -->
+<section class="view" id="ctrl">
+  <div class="grid">
+    <div class="card c5">
+      <h3>Manual drive <span class="pill" id="dirlbl">Stopped</span></h3>
+      <div class="dpad">
+        <span></span><button data-d="Forward" aria-label="Forward">▲</button><span></span>
+        <button data-d="Left" aria-label="Turn left">◀</button><button class="stop" data-d="Stop">STOP</button><button data-d="Right" aria-label="Turn right">▶</button>
+        <span></span><button data-d="Backward" aria-label="Backward">▼</button><span></span>
+      </div>
+      <div class="cmds">
+        <button class="btn" data-d="Come here">Come here</button>
+        <button class="btn" data-d="Follow me">Follow me</button>
+      </div>
+      <div class="note">Buttons mirror the voice commands. In the real robot these drive the motor driver through the Pi GPIO pins.</div>
+    </div>
+    <div class="card c7">
+      <h3>Command log</h3>
+      <div class="scroll"><table><tr><th>Time</th><th>Source</th><th>Command</th><th>Result</th></tr><tbody id="clog"></tbody></table></div>
+    </div>
+    <div class="card c12">
+      <h3>Camera feed <span class="pill">Pi Camera</span></h3>
+      <div class="face" style="aspect-ratio:21/6"><div class="caption" style="position:static">Live video appears here when connected to the robot (demo placeholder).</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECT -->
+<section class="view" id="proj">
+  <div class="grid">
+    <div class="card c12">
+      <h2 style="font-size:26px">CAIRA</h2>
+      <p style="max-width:75ch;margin:.5em 0 0">CAIRA is an AI-powered autonomous robot that understands voice commands, navigates indoor spaces, inspects rooms and shows information and animated expressions on an external monitor. It runs on a Raspberry Pi 4 and combines AI, sensors, a camera and motor control.</p>
+    </div>
+    <div class="card c6"><h3>Objectives</h3><ul class="plain">
+      <li>Build an AI-powered autonomous mobile robot</li><li>Voice-based human-robot interaction</li><li>Autonomous room inspection</li><li>Obstacle detection with sensors</li><li>Intelligent answers to user questions</li><li>Monitor display with animated expressions</li><li>Multi-language support</li><li>Flexible platform for future AI and robotics work</li></ul></div>
+    <div class="card c6"><h3>Working principle</h3><ol class="steps">
+      <li>Power on</li><li>Pi initializes hardware and software</li><li>Waits for the wake-up command</li><li>Microphone captures the voice</li><li>Speech recognition converts it to text</li><li>AI module processes the request</li><li>Speaker replies and monitor displays the response</li><li>Inspection mode: monitor room, detect obstacles, report status</li></ol></div>
+    <div class="card c6"><h3>Hardware</h3><table>
+      <tr><td>Raspberry Pi 4</td><td>Main processing unit</td></tr>
+      <tr><td>Pi Camera</td><td>Image capture, visual monitoring</td></tr>
+      <tr><td>Ultrasonic sensors</td><td>Obstacle detection</td></tr>
+      <tr><td>ESP32</td><td>Extra sensor and hardware control</td></tr>
+      <tr><td>DC geared motors + driver</td><td>Movement</td></tr>
+      <tr><td>Chassis, battery, wires</td><td>Structure, power, connections</td></tr>
+      <tr><td>Microphone, USB speaker</td><td>Voice in, audio out</td></tr>
+      <tr><td>External monitor</td><td>Display interface</td></tr></table></div>
+    <div class="card c6"><h3>Software</h3>
+      <div class="tags" style="margin-bottom:16px"><span class="pill">Raspberry Pi OS</span><span class="pill">Python</span><span class="pill">Speech recognition</span><span class="pill">Text-to-speech</span><span class="pill">AI API</span><span class="pill">OpenCV</span><span class="pill">GPIO libraries</span><span class="pill">Internet</span></div>
+      <h3>Applications</h3>
+      <div class="tags"><span class="pill">Smart homes</span><span class="pill">Education</span><span class="pill">Indoor monitoring</span><span class="pill">Robotics labs</span><span class="pill">Personal assistance</span><span class="pill">Research</span><span class="pill">HRI studies</span><span class="pill">Smart offices</span></div></div>
+    <div class="card c6"><h3>Voice commands</h3>
+      <div class="tags"><span class="pill">Move forward</span><span class="pill">Move backward</span><span class="pill">Turn left</span><span class="pill">Turn right</span><span class="pill">Stop</span><span class="pill">Come here</span><span class="pill">Follow me</span></div>
+      <h3 style="margin-top:16px">Languages</h3>
+      <div class="tags"><span class="pill">English</span><span class="pill">Tamil</span><span class="pill">Hindi</span><span class="pill">Arabic</span><span class="pill">More planned</span></div></div>
+    <div class="card c6"><h3>Future enhancements</h3><ul class="plain">
+      <li>Facial recognition, human identification and tracking</li><li>Advanced navigation, mapping and path planning</li><li>360° environmental monitoring</li><li>Real-time object recognition</li><li>Smart home integration</li><li>Richer emotional expression</li><li>Offline AI processing</li><li>More environmental sensors</li></ul></div>
+  </div>
+</section>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const rnd=(a,b)=>Math.round(a+Math.random()*(b-a));
+const now=()=>new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'});
+
+// navigation
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id===b.dataset.v));
+  history.replaceState(null,'','#'+b.dataset.v);
+});
+const h=location.hash.slice(1); if(['dash','ctrl','proj'].includes(h)) document.querySelector('#nav button[data-v="'+h+'"]').click();
+
+// face
+const moods={
+ calm:{ry:40,m:'M160 160 Q200 185 240 160',c:'Calm'},
+ happy:{ry:28,m:'M150 150 Q200 205 250 150',c:'Happy'},
+ thinking:{ry:22,m:'M165 165 L235 160',c:'Thinking'},
+ alert:{ry:50,m:'M170 170 Q200 160 230 170',c:'Alert'},
+ sleep:{ry:4,m:'M170 165 Q200 172 230 165',c:'Sleeping'}};
+function setMood(k){const m=moods[k];$('eL').setAttribute('ry',m.ry);$('eR').setAttribute('ry',m.ry);$('mouth').setAttribute('d',m.m);$('moodlbl').textContent=m.c;$('eyes').dataset.ry=m.ry}
+document.querySelectorAll('#moods button').forEach(b=>b.onclick=()=>setMood(b.dataset.m));
+setInterval(()=>{const ry=+$('eyes').dataset.ry||40; if(ry<10)return;
+  ['eL','eR'].forEach(i=>$(i).setAttribute('ry',3)); setTimeout(()=>['eL','eR'].forEach(i=>$(i).setAttribute('ry',ry)),140)},4200);
+
+// status
+function setStatus(mode,text){$('mode').textContent=mode;$('stext').textContent=text}
+
+// chat
+function add(cls,t,who){const d=document.createElement('div');d.className='msg '+cls;d.innerHTML='<small>'+who+' · '+now()+'</small>';d.append(document.createTextNode(t));$('log').append(d);$('log').scrollTop=1e5}
+const replies={
+ English:{hi:'Hello! How can I help you today?',time:()=>'It is '+now()+'.',def:'That is a good question. In the real robot, the AI service would answer this.'},
+ Tamil:{hi:'வணக்கம்! நான் எப்படி உதவலாம்?',time:()=>'இப்போது நேரம் '+now()+'.',def:'நல்ல கேள்வி. உண்மையான ரோபோவில் AI சேவை இதற்கு பதிலளிக்கும்.'},
+ Hindi:{hi:'नमस्ते! मैं आपकी कैसे मदद कर सकती हूँ?',time:()=>'अभी समय '+now()+' है।',def:'अच्छा सवाल है। असली रोबोट में AI सेवा इसका उत्तर देगी।'},
+ Arabic:{hi:'مرحباً! كيف يمكنني مساعدتك؟',time:()=>'الوقت الآن '+now()+'.',def:'سؤال جيد. في الروبوت الحقيقي ستجيب خدمة الذكاء الاصطناعي.'}};
+const dirWords=[['forward','Forward'],['backward','Backward'],['left','Left'],['right','Right'],['stop','Stop'],['come here','Come here'],['follow','Follow me']];
+function ask(text){
+  if(!text.trim())return; add('u',text,'You'); setMood('thinking'); setStatus('Thinking','Online · Processing');
+  const l=text.toLowerCase(), L=replies[$('langsel').value];
+  setTimeout(()=>{
+    const dw=dirWords.find(d=>l.includes(d[0]));
+    let r;
+    if(dw){drive(dw[1],'Voice');r='Okay, '+dw[1].toLowerCase()+'.'}
+    else if(l.includes('inspect')){startInspect();r='Starting room inspection.'}
+    else if(/hi|hello|hey|vanakkam/.test(l)) r=L.hi;
+    else if(l.includes('time')) r=L.time();
+    else r=L.def;
+    add('r',r,'CAIRA'); $('cap').textContent=r; setMood('happy');
+    setTimeout(()=>{setMood('calm'); if(!insp&&!moving)setStatus('Idle','Online · Idle')},1800);
+  },700);
+}
+$('send').onclick=()=>{ask($('q').value);$('q').value=''};
+$('q').onkeydown=e=>{if(e.key==='Enter')$('send').click()};
+$('wake').onclick=()=>{setMood('alert');$('cap').textContent='Listening…';setStatus('Listening','Online · Listening');setTimeout(()=>ask('Hello CAIRA'),900)};
+$('langsel').onchange=e=>$('lang').textContent=e.target.value;
+add('r','Hello, I’m CAIRA. Try “move forward”, “what time is it” or “start inspection”.','CAIRA');
+
+// drive
+let moving=false;
+function drive(d,src){
+  $('dirlbl').textContent=d==='Stop'?'Stopped':d; moving=d!=='Stop';
+  if(!insp) setStatus(moving?'Moving':'Idle',moving?'Online · '+d:'Online · Idle');
+  const tr=document.createElement('tr');
+  tr.innerHTML='<td>'+now()+'</td><td>'+src+'</td><td>'+d+'</td><td>OK</td>';
+  $('clog').prepend(tr);
+}
+document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>drive(b.dataset.d,'Dashboard'));
+
+// radar
+function arc(id,a0,a1,r){
+  const cx=150,cy=170,p=a=>[cx+r*Math.cos(a*Math.PI/180),cy-r*Math.sin(a*Math.PI/180)];
+  const s=p(a0),e=p(a1);
+  $(id).setAttribute('d','M'+cx+' '+cy+' L'+s[0]+' '+s[1]+' A'+r+' '+r+' 0 0 0 '+e[0]+' '+e[1]+' Z');
+}
+function sensors(){
+  const v={L:rnd(30,200),F:rnd(15,200),R:rnd(30,200)};
+  if(Math.random()<.5) v.F=rnd(60,200);
+  [['L',150,115],['F',105,75],['R',65,30]].forEach(([k,a,b])=>{
+    arc('s'+k,b,a,Math.max(12,v[k]/200*120)); $('d'+k).textContent=v[k]+' cm';
+    $('s'+k).setAttribute('fill',v[k]<25?'var(--bad)':'var(--accent)');
+  });
+  return v;
+}
+setInterval(sensors,1500); sensors();
+
+// inspection
+let insp=false;
+const rooms=['Doorway','Left wall','Desk area','Window side','Back corner','Return'];
+function startInspect(){
+  if(insp)return; insp=true; $('insp').disabled=true; $('cps').innerHTML=''; $('inspb').style.width='0';
+  $('inspst').textContent='Running'; setStatus('Inspecting','Online · Inspecting'); setMood('alert');
+  let i=0;
+  const t=setInterval(()=>{
+    const ob=rnd(0,2);
+    const tr=document.createElement('tr');
+    tr.innerHTML='<td>'+rooms[i]+'</td><td>'+ob+'</td><td>Captured</td><td>'+(ob>1?'Check':'Clear')+'</td>';
+    $('cps').append(tr); i++; $('inspb').style.width=(i/rooms.length*100)+'%';
+    if(i===rooms.length){clearInterval(t);insp=false;$('insp').disabled=false;$('inspst').textContent='Completed '+now();
+      setStatus('Idle','Online · Idle');setMood('happy');add('r','Inspection complete. Report is ready on the dashboard.','CAIRA');setTimeout(()=>setMood('calm'),2000)}
+  },1100);
+}
+$('insp').onclick=startInspect;
+
+// modules
+[['Processing','Raspberry Pi 4 handles sensors, commands and AI calls'],['Voice interaction','Microphone, speech recognition, speaker'],['Navigation','Motors and ultrasonic obstacle sensors'],['AI intelligence','Answers questions through an online AI service'],['Display','External monitor with responses and face']]
+.forEach(m=>{const d=document.createElement('div');d.className='mod c6';d.innerHTML='<span class="dot" style="margin-top:7px"></span><div><b>'+m[0]+'</b><p>'+m[1]+'</p></div>';$('mods').append(d)});
+
+// telemetry
+setInterval(()=>{
+  $('cpu').textContent=rnd(48,62)+'°C';
+  const b=Math.max(5,parseInt($('bat').textContent)-(Math.random()<.2?1:0));
+  $('bat').textContent=b+'%'; $('batb').style.width=b+'%';
+},3000);
+</script>
+</body>
+</html>
